@@ -1,0 +1,65 @@
+<h1 align="center">Reset AnyDesk</h1>
+
+<p align="center">Aplicativo portátil para redefinir as configurações locais do AnyDesk no Windows.</p>
+
+<p align="center">
+  <a href="dist/ResetAnyDesk.exe"><strong>Baixar para Windows</strong></a>
+</p>
+
+<p align="center">
+  <a href="#como-usar">Como usar</a> ·
+  <a href="#como-funciona">Como funciona</a> ·
+  <a href="#desenvolvimento">Desenvolvimento</a>
+</p>
+
+<p align="center">
+  <img src="assets/reset-anydesk-screenshot.svg" width="424" alt="Tela inicial do Reset AnyDesk com os botões Cancelar e Redefinir">
+</p>
+
+## Como usar
+
+O aplicativo requer Windows com .NET Framework 4.5 ou superior.
+
+> **Antes de usar**
+>
+> A redefinição apaga as configurações e o histórico local do AnyDesk. O código de identificação pode mudar quando você abrir o AnyDesk novamente.
+
+1. Feche completamente o AnyDesk. Se o serviço do AnyDesk estiver ativo, pare-o no Gerenciador de Tarefas.
+2. Abra `ResetAnyDesk.exe` e clique em **Redefinir**. Autorize a solicitação de administrador, se aparecer.
+3. Quando aparecer o sinal verde de confirmação, feche a janela pelo **X** e abra o AnyDesk novamente.
+
+## Como funciona
+
+O aplicativo limpa o conteúdo de `%APPDATA%\AnyDesk` e `%ProgramData%\AnyDesk`, preservando as pastas principais. Pastas ausentes são ignoradas. Se algum arquivo ficar bloqueado ou inacessível, a janela informa que a redefinição foi incompleta.
+
+## Desenvolvimento
+
+O projeto usa C#, Windows Forms e .NET Framework.
+
+### Código-fonte
+
+- Inicialização, verificação do AnyDesk e comunicação com a instância elevada. [Program.cs](src/Program.cs) · [ElevationChannel.cs](src/ElevationChannel.cs)
+- Validação dos caminhos, limpeza e registro das falhas. [ResetCleaner.cs](src/ResetCleaner.cs) · [ResetResult.cs](src/ResetResult.cs)
+- Janela compartilhada pela versão principal e pela prévia, incluindo os botões e o progresso. [ResetForm.cs](src/ResetForm.cs) · [ResetTheme.cs](src/ResetTheme.cs)
+- Reprodução da animação vetorial incorporada ao executável. [SuccessAnimation.cs](src/SuccessAnimation.cs)
+
+### Compilar no Windows
+
+Na cópia completa do projeto, execute o comando abaixo na raiz. A compilação usa `app.manifest`, `assets/anydesk.ico` e `assets/Success.frames.gz`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+A compilação gera `dist/ResetAnyDesk.exe` e `dist/SHA256.txt`.
+
+### Prévia e testes
+
+Na cópia completa do projeto, gere a prévia e execute os testes com os comandos abaixo.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Preview
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\test.ps1
+```
+
+Abra `dist/preview/PreviewResetAnyDesk.exe` para simular o fluxo da interface com o AnyDesk aberto. Os testes usam arquivos isolados e salvam as capturas em `.test-output/`.

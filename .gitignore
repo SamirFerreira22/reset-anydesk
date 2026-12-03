@@ -1,0 +1,13 @@
+.test-output/
+*.user
+*.suo
+preview/
+VERIFICACAO.txt
+SHA256.txt
+docs/
+FrontendPreview.cs
+app.manifest
+CONTEXTO.md
+/tests/
+/tools/
+/test.ps1
