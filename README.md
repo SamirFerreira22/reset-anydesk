@@ -2,9 +2,7 @@
 
 <p align="center">Aplicativo portátil para redefinir as configurações locais do AnyDesk no Windows.</p>
 
-<p align="center">
-  <a href="dist/ResetAnyDesk.exe"><strong>Baixar para Windows</strong></a>
-</p>
+> **Download suspenso.** O Microsoft Defender sinalizou o executável como `Trojan:Win32/Wacatac.B!ml`. As cópias anteriores devem ficar em quarentena enquanto a detecção é investigada.
 
 <p align="center">
   <a href="#como-usar">Como usar</a> ·
