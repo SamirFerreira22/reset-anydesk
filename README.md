@@ -2,8 +2,6 @@
 
 <p align="center">Aplicativo portátil para redefinir as configurações locais do AnyDesk no Windows.</p>
 
-> **Download suspenso.** O Microsoft Defender sinalizou o executável como `Trojan:Win32/Wacatac.B!ml`. As cópias anteriores devem ficar em quarentena enquanto a detecção é investigada.
-
 <p align="center">
   <a href="#como-usar">Como usar</a> ·
   <a href="#como-funciona">Como funciona</a> ·
