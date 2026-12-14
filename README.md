@@ -61,9 +61,3 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\test.ps1
 ```
 
 Abra `dist/preview/PreviewResetAnyDesk.exe` para simular o fluxo da interface com o AnyDesk aberto. Os testes usam arquivos isolados e salvam as capturas em `.test-output/`.
-
-### Branches e releases
-
-Abra pull requests de desenvolvimento para `develop`. O CI compila o projeto no Windows e executa os testes em cada pull request.
-
-Para publicar uma versão, abra uma pull request de `develop` para `main`. Após o merge, crie a tag da versão em `main` e publique a release no GitHub.
