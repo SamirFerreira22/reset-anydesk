@@ -2,6 +2,8 @@
 
 <p align="center">Aplicativo portátil para redefinir as configurações locais do AnyDesk no Windows.</p>
 
+> **Download suspenso.** O executável ainda não tem assinatura digital. O download foi suspenso após um alerta do Microsoft Defender.
+
 <p align="center">
   <a href="#como-usar">Como usar</a> ·
   <a href="#como-funciona">Como funciona</a> ·
@@ -41,7 +43,7 @@ O projeto usa C#, Windows Forms e .NET Framework.
 
 ### Compilar no Windows
 
-Na cópia completa do projeto, execute o comando abaixo na raiz. A compilação usa `app.manifest`, `assets/anydesk.ico` e `assets/Success.frames.gz`.
+Execute o comando abaixo na raiz do projeto. A compilação usa `app.manifest`, `assets/anydesk.ico` e `assets/Success.frames.gz`.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
@@ -51,7 +53,7 @@ A compilação gera `dist/ResetAnyDesk.exe` e `dist/SHA256.txt`.
 
 ### Prévia e testes
 
-Na cópia completa do projeto, gere a prévia e execute os testes com os comandos abaixo.
+Gere a prévia e execute os testes com os comandos abaixo.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Preview
@@ -59,3 +61,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\test.ps1
 ```
 
 Abra `dist/preview/PreviewResetAnyDesk.exe` para simular o fluxo da interface com o AnyDesk aberto. Os testes usam arquivos isolados e salvam as capturas em `.test-output/`.
+
+### Branches e releases
+
+Abra pull requests de desenvolvimento para `develop`. O CI compila o projeto no Windows e executa os testes em cada pull request.
+
+Para publicar uma versão, abra uma pull request de `develop` para `main`. Após o merge, crie a tag da versão em `main` e publique a release no GitHub.
