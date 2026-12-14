@@ -2,7 +2,7 @@
 
 <p align="center">Aplicativo portátil para redefinir as configurações locais do AnyDesk no Windows.</p>
 
-> **Download suspenso.** O executável ainda não tem assinatura digital. O download foi suspenso após um alerta do Microsoft Defender.
+> Como o executável ainda não tem assinatura digital, ele não está disponível para download. Para gerá-lo, siga as instruções em [Compilar no Windows](#compilar-no-windows).
 
 <p align="center">
   <a href="#como-usar">Como usar</a> ·
