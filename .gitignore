@@ -5,10 +5,7 @@ preview/
 VERIFICACAO.txt
 SHA256.txt
 docs/
-FrontendPreview.cs
-app.manifest
 CONTEXTO.md
-/tests/
-/tools/
-/test.ps1
+/tools/*
+!/tools/FrontendPreview.cs
 /dist/ResetAnyDesk.exe
