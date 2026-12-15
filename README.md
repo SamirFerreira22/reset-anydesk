@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/reset-anydesk-screenshot.svg" width="424" alt="Tela inicial do Reset AnyDesk com os idiomas BR e UK e os botões Cancelar e Redefinir">
+  <img src="assets/reset-anydesk-screenshot.svg" width="424" alt="Tela inicial do Reset AnyDesk 1.1.0 em inglês, com UK selecionado e os botões Cancel e Reset">
 </p>
 
 ## Como usar

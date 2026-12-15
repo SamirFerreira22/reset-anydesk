@@ -9,7 +9,7 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("Reset AnyDesk")]
 [assembly: System.Reflection.AssemblyDescription("Limpeza das configurações locais do AnyDesk")]
 [assembly: System.Reflection.AssemblyProduct("Reset AnyDesk")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
 
 namespace ResetAnyDesk
 {
