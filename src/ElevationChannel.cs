@@ -34,12 +34,12 @@ namespace ResetAnyDesk
             IAsyncResult pending = server.BeginWaitForConnection(null, null);
             using (WaitHandle wait = pending.AsyncWaitHandle)
             {
-                if (!wait.WaitOne(30000)) throw new TimeoutException("A execução elevada não iniciou a comunicação.");
+                if (!wait.WaitOne(30000)) throw new TimeoutException(I18n.Get("NoConnection"));
                 server.EndWaitForConnection(pending);
             }
             uint processId;
             if (!GetNamedPipeClientProcessId(server.SafePipeHandle, out processId) || processId != expectedProcessId)
-                throw new IOException("Não foi possível validar a execução elevada.");
+                throw new IOException(I18n.Get("InvalidWorker"));
 
             var reply = Task.Run(() => Exchange(roaming));
             using (var deadline = new CancellationTokenSource())
@@ -55,14 +55,18 @@ namespace ResetAnyDesk
             server.Dispose();
             reply.ContinueWith(task => task.Exception.Handle(error => true),
                 TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously);
-            throw new TimeoutException("Não foi possível confirmar o resultado da limpeza a tempo. Ela pode continuar em segundo plano. Aguarde antes de tentar de novo.");
+            throw new TimeoutException(I18n.Get("Timeout"));
         }
 
         ResetResult Exchange(string roaming)
         {
             try
             {
-                using (var writer = new BinaryWriter(server, Encoding.UTF8, true)) writer.Write(roaming);
+                using (var writer = new BinaryWriter(server, Encoding.UTF8, true))
+                {
+                    writer.Write(roaming);
+                    writer.Write(I18n.English);
+                }
                 using (var reader = new BinaryReader(server, Encoding.UTF8, true))
                 {
                     if (!reader.ReadBoolean()) throw new InvalidOperationException(reader.ReadString());
@@ -78,7 +82,7 @@ namespace ResetAnyDesk
             }
             catch (IOException ex)
             {
-                throw new IOException("Não foi possível confirmar o resultado da limpeza.", ex);
+                throw new IOException(I18n.Get("UnknownResult"), ex);
             }
         }
         [DllImport("kernel32.dll", SetLastError = true)]
@@ -88,21 +92,25 @@ namespace ResetAnyDesk
         internal static void Run(string name, int timeout, Func<string, ResetResult> reset)
         {
             if (!name.StartsWith("ResetAnyDesk.", StringComparison.Ordinal) || name.IndexOf('\\') >= 0)
-                throw new ArgumentException("Comando interno inválido. Abra o programa sem parâmetros.");
+                throw new ArgumentException(I18n.Get("InvalidCommand"));
             using (var client = new NamedPipeClientStream(".", name, PipeDirection.InOut,
                 PipeOptions.None, TokenImpersonationLevel.Identification))
             {
                 client.Connect(timeout);
                 uint processId;
                 if (!GetNamedPipeServerProcessId(client.SafePipeHandle, out processId))
-                    throw new IOException("Não foi possível validar o programa que solicitou o reset.");
+                    throw new IOException(I18n.Get("InvalidInitiator"));
                 using (Process initiator = Process.GetProcessById((int)processId))
                 {
                     if (!String.Equals(Path.GetFullPath(initiator.MainModule.FileName), Path.GetFullPath(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase))
-                        throw new IOException("Solicitação de reset não reconhecida. Abra o programa sem parâmetros.");
+                        throw new IOException(I18n.Get("UnknownRequest"));
                 }
                 string roaming;
-                using (var reader = new BinaryReader(client, Encoding.UTF8, true)) roaming = reader.ReadString();
+                using (var reader = new BinaryReader(client, Encoding.UTF8, true))
+                {
+                    roaming = reader.ReadString();
+                    I18n.English = reader.ReadBoolean();
+                }
 
                 using (var writer = new BinaryWriter(client, Encoding.UTF8, true))
                 {

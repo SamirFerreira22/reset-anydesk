@@ -22,7 +22,7 @@ namespace ResetAnyDesk
 
         internal SuccessAnimation()
         {
-            AccessibleName = "Reset concluído";
+            AccessibleName = I18n.Get("Success");
             Dock = DockStyle.Fill;
             DoubleBuffered = true;
             ResizeRedraw = true;

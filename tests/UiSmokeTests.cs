@@ -1,9 +1,11 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 using ManualResetEventSlim = System.Threading.ManualResetEventSlim;
+using Thread = System.Threading.Thread;
 using ResetAnyDesk;
 
 internal static class UiSmokeTests
@@ -11,13 +13,20 @@ internal static class UiSmokeTests
     [STAThread]
     static int Main(string[] args)
     {
+        if (args.Length == 3 && args[0] == "--startup-language")
+        {
+            CheckStartupLanguage(args[1], args[2]);
+            return 0;
+        }
+
+        I18n.English = false;
         if (args.Length == 2 && args[0] == "--channel-test")
         {
             ElevationChannel.Run(args[1], 5000, path =>
             {
                 var result = new ResetResult { Found = 1 };
                 result.AddError(path);
-                for (int i = 0; i < 5; i++) result.AddError("Falha simulada");
+                for (int i = 0; i < 5; i++) result.AddError(I18n.Get("ResetError"));
                 return result;
             });
             return 0;
@@ -35,6 +44,7 @@ internal static class UiSmokeTests
         Directory.CreateDirectory(root);
         string sentinel = Path.Combine(root, "keep.conf");
         File.WriteAllText(sentinel, "preservar");
+        I18n.English = true;
         using (var channel = new ElevationChannel())
         using (var worker = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--channel-test " + channel.Name)
         {
@@ -45,9 +55,11 @@ internal static class UiSmokeTests
             ResetResult received = channel.Send(root, worker.Id);
             worker.WaitForExit();
             if (worker.ExitCode != 0 || received.Found != 1 ||
-                received.ErrorCount != 6 || received.Errors.Count != 5 || received.Errors[0] != root)
-                throw new Exception("O canal nao preservou o caminho ou o resultado.");
+                received.ErrorCount != 6 || received.Errors.Count != 5 || received.Errors[0] != root ||
+                received.Errors[1] != "Reset failed")
+                throw new Exception("O canal nao preservou o caminho, o idioma ou o resultado.");
         }
+        I18n.English = false;
         Console.WriteLine("PASS canal entre processos preserva o caminho e devolve o resultado.");
         using (var channel = new ElevationChannel())
         using (var process = Process.GetCurrentProcess())
@@ -103,6 +115,27 @@ internal static class UiSmokeTests
                 CheckButtonEdges(cancel);
                 CheckButtonEdges(confirm);
                 Capture(form, Path.Combine(args[0], "confirmation.png"));
+                Control card = form.Controls["ResetCard"];
+                foreach (Screen screen in Screen.AllScreens)
+                {
+                    form.Location = screen.WorkingArea.Location;
+                    ((Button)card.Controls["LanguageBR"]).PerformClick();
+                    if (!screen.WorkingArea.Contains(form.Bounds))
+                        throw new Exception("Janela fora da área útil de " + screen.DeviceName);
+                    CheckLayout(card);
+                    Console.WriteLine("PASS janela em {0} com área útil {1}.", screen.DeviceName, screen.WorkingArea);
+                }
+                ((Button)card.Controls["LanguageUK"]).PerformClick();
+                if (card.Controls["Heading"].Text != "Reset AnyDesk?" || confirm.Text != "Reset" ||
+                    cancel.Text != "Cancel" || card.Controls["CloseWindow"].AccessibleName != "Close" ||
+                    card.Controls["PreviewLabel"].Text != "Preview")
+                    throw new Exception("A troca para inglês não atualizou a janela.");
+                CheckLayouts(form, args[0], "UK");
+                ((Button)card.Controls["LanguageBR"]).PerformClick();
+                if (card.Controls["Heading"].Text != "Redefinir o AnyDesk?" || confirm.Text != "Redefinir" ||
+                    cancel.Text != "Cancelar" || card.Controls["PreviewLabel"].Text != "Prévia")
+                    throw new Exception("A troca para português não atualizou a janela.");
+                CheckLayouts(form, args[0], "BR");
                 cancel.PerformClick();
                 cancelled = true;
             };
@@ -143,6 +176,7 @@ internal static class UiSmokeTests
                 if (confirm.Visible || !progressVisible || closeButton.Enabled)
                     throw new Exception("Redefinir deve iniciar o progresso na mesma janela.");
                 Capture(form, Path.Combine(args[0], "progress.png"));
+                CheckLayout(form.Controls["ResetCard"]);
             };
             card.ControlAdded += delegate(object sender, ControlEventArgs e)
             {
@@ -184,7 +218,30 @@ internal static class UiSmokeTests
             throw new Exception("A previa alterou o arquivo de controle.");
         Console.WriteLine("PASS previa percorre o fluxo de sucesso sem apagar arquivos ({0} pinturas).", frames);
 
-        const string errorMessage = "Falha simulada";
+        CheckError(args[0], false, "Falha simulada");
+        CheckError(args[0], true, @"C:\AnyDesk\" + new string('W', 240) + ".conf");
+        Console.WriteLine("PASS os avisos de erro aparecem na mesma janela e podem ser fechados.");
+        return 0;
+    }
+
+    static void CheckStartupLanguage(string culture, string expected)
+    {
+        bool english = expected == "UK";
+        Thread.CurrentThread.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo(english ? "pt-BR" : "en-GB");
+        using (var form = new ResetForm(() => new ResetResult()))
+        {
+            Control card = form.Controls["ResetCard"];
+            if (card.Controls["LanguageBR"].ForeColor != (english ? ResetTheme.Ink : Color.White) ||
+                card.Controls["LanguageUK"].ForeColor != (english ? Color.White : ResetTheme.Ink) ||
+                card.Controls["ConfirmReset"].Text != (english ? "Reset" : "Redefinir"))
+                throw new Exception("Idioma inicial incorreto para " + culture + ": esperado " + expected + ".");
+        }
+        Console.WriteLine("PASS idioma inicial {0}: {1}.", culture, expected);
+    }
+
+    static void CheckError(string output, bool english, string errorMessage)
+    {
         bool noticed = false;
         using (var form = new ResetForm(() => { throw new InvalidOperationException(errorMessage); }))
         using (var watchdog = new Timer { Interval = 4000 })
@@ -192,7 +249,11 @@ internal static class UiSmokeTests
             form.Shown += delegate
             {
                 watchdog.Start();
+                ((Button)form.Controls.Find(english ? "LanguageUK" : "LanguageBR", true)[0]).PerformClick();
                 ((Button)form.Controls.Find("ConfirmReset", true)[0]).PerformClick();
+                if (english && form.Controls["ResetCard"].Controls["Heading"].Text != "Resetting AnyDesk…")
+                    throw new Exception("O progresso deve usar o idioma selecionado.");
+                CheckLayout(form.Controls["ResetCard"]);
             };
             form.Controls["ResetCard"].ControlAdded += delegate(object sender, ControlEventArgs e)
             {
@@ -201,9 +262,20 @@ internal static class UiSmokeTests
                     throw new Exception("O aviso deve manter o erro legivel na janela original.");
                 form.BeginInvoke(new Action(delegate
                 {
-                    Capture(form, Path.Combine(args[0], "error.png"));
+                    if (english)
+                    {
+                        form.FitContent(new Size(640, 320), 192);
+                        if (details.ScrollBars != ScrollBars.Vertical || details.AccessibleName != "Reset details" ||
+                            form.Controls["ResetCard"].Controls["Heading"].Text != "Reset failed")
+                            throw new Exception("Aviso incorreto: " + details.AccessibleName + ", " + details.ScrollBars +
+                                ", linhas: " + (details.GetLineFromCharIndex(details.TextLength) + 1) +
+                                ", altura: " + details.Height + ", fonte: " + details.Font.Height);
+                    }
+                    CheckLayout(form.Controls["ResetCard"]);
+                    Capture(form, Path.Combine(output, english ? "error-UK.png" : "error.png"));
                     Button close = (Button)form.Controls.Find("CancelReset", true)[0];
-                    if (!close.Visible || close.Text != "Fechar") throw new Exception("O aviso deve oferecer Fechar.");
+                    if (!close.Visible || close.Text != (english ? "Close" : "Fechar"))
+                        throw new Exception("O aviso deve oferecer Fechar.");
                     noticed = true;
                     close.PerformClick();
                 }));
@@ -212,8 +284,42 @@ internal static class UiSmokeTests
             Application.Run(form);
         }
         if (!noticed) throw new Exception("O aviso de erro nao foi testado.");
-        Console.WriteLine("PASS o aviso de erro aparece na mesma janela e pode ser fechado.");
-        return 0;
+    }
+
+    static void CheckLayouts(ResetForm form, string output, string language)
+    {
+        foreach (int dpi in new[] { 96, 120, 144, 168, 192, 240, 288 })
+        foreach (Size area in new[] { new Size(3840, 2080), new Size(800, 540), new Size(360, 640), new Size(640, 320) })
+        {
+            form.FitContent(area, dpi);
+            if (form.Width > area.Width || form.Height > area.Height)
+                throw new Exception("A janela não cabe na área de trabalho " + area + " a " + dpi + " DPI.");
+            CheckLayout(form.Controls["ResetCard"]);
+            if (dpi == 144)
+                Capture(form, Path.Combine(output, language + "-" + area.Width + ".png"));
+        }
+        Console.WriteLine("PASS {0} em 28 combinações de área útil e DPI.", language);
+    }
+
+    static void CheckLayout(Control container)
+    {
+        foreach (Control item in container.Controls)
+        {
+            if (!item.Visible) continue;
+            if (!container.ClientRectangle.Contains(item.Bounds))
+                throw new Exception("Controle fora da janela: " + item);
+            foreach (Control other in container.Controls)
+                if (other != item && other.Visible && item.Bounds.IntersectsWith(other.Bounds))
+                    throw new Exception("Sobreposição: " + item + " / " + other);
+            if (item is Label || item is Button)
+            {
+                Size needed = TextRenderer.MeasureText(item.Text, item.Font, new Size(item.Width, Int32.MaxValue),
+                    item is Label ? TextFormatFlags.WordBreak : TextFormatFlags.SingleLine);
+                if (needed.Height > item.Height || needed.Width > item.Width)
+                    throw new Exception("Texto cortado: " + item.Text + " " + needed + " em " + item.Size);
+            }
+            CheckLayout(item);
+        }
     }
 
     static void Capture(Form form, string file)
