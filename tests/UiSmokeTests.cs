@@ -131,6 +131,11 @@ internal static class UiSmokeTests
                     card.Controls["PreviewLabel"].Text != "Preview")
                     throw new Exception("A troca para inglês não atualizou a janela.");
                 CheckLayouts(form, args[0], "UK");
+                form.MaximumSize = new Size(1024, 768);
+                form.FitContent(new Size(3840, 2080), 288);
+                CheckLayout(card);
+                form.MaximumSize = Size.Empty;
+                Console.WriteLine("PASS layout em 288 DPI com tamanho da janela limitado a 1024 x 768.");
                 ((Button)card.Controls["LanguageBR"]).PerformClick();
                 if (card.Controls["Heading"].Text != "Redefinir o AnyDesk?" || confirm.Text != "Redefinir" ||
                     cancel.Text != "Cancelar" || card.Controls["PreviewLabel"].Text != "Prévia")
@@ -307,7 +312,8 @@ internal static class UiSmokeTests
         {
             if (!item.Visible) continue;
             if (!container.ClientRectangle.Contains(item.Bounds))
-                throw new Exception("Controle fora da janela: " + item);
+                throw new Exception("Controle fora da janela: " + item + " " + item.Bounds +
+                    " em " + container.ClientRectangle);
             foreach (Control other in container.Controls)
                 if (other != item && other.Visible && item.Bounds.IntersectsWith(other.Bounds))
                     throw new Exception("Sobreposição: " + item + " / " + other);

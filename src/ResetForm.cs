@@ -254,7 +254,6 @@ namespace ResetAnyDesk
             if (available.Width <= 0 || available.Height <= 0 || dpi <= 0) return;
             float factor = Math.Min(dpi / 96f, Math.Min(available.Width / (float)WindowWidth, available.Height / (float)WindowHeight));
             card.SuspendLayout();
-            int height;
             do
             {
                 if (scale != factor)
@@ -271,10 +270,19 @@ namespace ResetAnyDesk
                     }
                     scale = factor;
                 }
-                height = LayoutCard();
-                factor *= (available.Height - 1f) / height;
-            } while (height > available.Height && factor > 0);
-            ClientSize = new Size(Px(WindowWidth), height);
+                int width = Px(WindowWidth);
+                int height = LayoutCard();
+                if (height <= available.Height)
+                {
+                    ClientSize = new Size(width, height);
+                    Size actual = ClientSize;
+                    if (actual.Width >= width && actual.Height >= height) break;
+
+                    // Windows can grant a smaller client area than requested.
+                    available = new Size(Math.Min(available.Width, actual.Width), Math.Min(available.Height, actual.Height));
+                }
+                factor = Math.Min(available.Width / (float)WindowWidth, factor * (available.Height - 1f) / height);
+            } while (factor > 0);
             card.ResumeLayout();
         }
 
