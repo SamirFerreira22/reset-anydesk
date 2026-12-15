@@ -34,7 +34,7 @@ namespace ResetAnyDesk
             try
             {
                 if (args.Length != 0)
-                    throw new ArgumentException("Abra o executável com um duplo clique, sem parâmetros.");
+                    throw new ArgumentException(I18n.Get("NoArguments"));
                 string roaming = GetAnyDeskPath(Environment.SpecialFolder.ApplicationData);
                 Application.Run(new ResetForm(
                     () => CleanAnyDesk(roaming),
@@ -43,7 +43,7 @@ namespace ResetAnyDesk
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Reset AnyDesk — erro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Reset AnyDesk — " + I18n.Get("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }
         }
@@ -51,7 +51,7 @@ namespace ResetAnyDesk
         static ResetResult CleanAnyDesk(string roaming)
         {
             if (AnyDeskIsRunning())
-                throw new InvalidOperationException("O AnyDesk ainda está em execução. Feche-o completamente, incluindo o serviço do Windows, e execute este programa novamente. Nenhum arquivo foi apagado.");
+                throw new InvalidOperationException(I18n.Get("Running"));
             return ResetCleaner.CleanAvailableFolders(roaming, GetAnyDeskPath(Environment.SpecialFolder.CommonApplicationData));
         }
 
@@ -109,7 +109,7 @@ namespace ResetAnyDesk
                 start.Verb = "runas";
                 start.Arguments = "--reset " + channel.Name;
                 elevated = Process.Start(start);
-                if (elevated == null) throw new InvalidOperationException("O Windows não iniciou a limpeza.");
+                if (elevated == null) throw new InvalidOperationException(I18n.Get("WindowsStartFailed"));
                 StartReset(delegate
                 {
                     using (channel)
@@ -122,15 +122,15 @@ namespace ResetAnyDesk
                 if (channel != null) channel.Dispose();
                 if (elevated != null) elevated.Dispose();
                 MessageBox.Show(this, ex.NativeErrorCode == 1223
-                    ? "Permissão de administrador cancelada. Nenhum arquivo foi apagado."
-                    : "Não foi possível iniciar a limpeza: " + ex.Message,
+                    ? I18n.Get("ElevationCancelled")
+                    : String.Format(I18n.Get("StartFailed"), ex.Message),
                     Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 if (channel != null) channel.Dispose();
                 if (elevated != null) elevated.Dispose();
-                MessageBox.Show(this, "Não foi possível iniciar a limpeza: " + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, String.Format(I18n.Get("StartFailed"), ex.Message), Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

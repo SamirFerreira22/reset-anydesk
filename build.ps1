@@ -13,7 +13,7 @@ if (-not (Test-Path -LiteralPath $animation -PathType Leaf)) {
     throw 'Animacao assets\Success.frames.gz nao encontrada.'
 }
 $dist = Join-Path $PSScriptRoot 'dist'
-$sourceFiles = @('src\ResetForm.cs', 'src\ResetTheme.cs', 'src\ResetResult.cs', 'src\SuccessAnimation.cs')
+$sourceFiles = @('src\I18n.cs', 'src\ResetForm.cs', 'src\ResetTheme.cs', 'src\ResetResult.cs', 'src\SuccessAnimation.cs')
 $options = @()
 if ($Preview) {
     $dist = Join-Path $dist 'preview'
@@ -27,7 +27,8 @@ if ($Preview) {
 $sources = $sourceFiles | ForEach-Object { Join-Path $PSScriptRoot $_ }
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
 $exe = Join-Path $dist $exeName
-& $compiler /nologo /warnaserror+ /optimize+ /target:winexe /platform:anycpu `
+& $compiler /nologo /codepage:65001 /warnaserror+ /optimize+ /target:winexe /platform:anycpu `
+    "/resource:$PSScriptRoot\src\Strings.pt-BR.resx,Strings.pt-BR.resx" "/resource:$PSScriptRoot\src\Strings.en-GB.resx,Strings.en-GB.resx" `
     /reference:System.Windows.Forms.dll /reference:System.Drawing.dll `
     "/win32icon:$icon" "/win32manifest:$PSScriptRoot\app.manifest" "/resource:$animation,Success.frames.gz" "/out:$exe" `
     @options @sources
