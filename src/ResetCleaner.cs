@@ -14,9 +14,9 @@ namespace ResetAnyDesk
         {
             var paths = new List<string>(2);
             var result = new ResetResult();
-            if (String.IsNullOrEmpty(roaming)) result.AddError("Não foi possível localizar %APPDATA%.");
+            if (String.IsNullOrEmpty(roaming)) result.AddError(String.Format(I18n.Get("MissingPath"), "%APPDATA%"));
             else paths.Add(roaming);
-            if (String.IsNullOrEmpty(common)) result.AddError("Não foi possível localizar %ProgramData%.");
+            if (String.IsNullOrEmpty(common)) result.AddError(String.Format(I18n.Get("MissingPath"), "%ProgramData%"));
             else paths.Add(common);
             return paths.Count == 0 ? result : Clean(paths.ToArray(), result);
         }
@@ -33,21 +33,21 @@ namespace ResetAnyDesk
             try
             {
                 if (targets == null || targets.Length == 0)
-                    throw new ArgumentException("Nenhuma pasta foi informada.");
+                    throw new ArgumentException(I18n.Get("NoTarget"));
                 foreach (string target in targets)
                 {
                     // A fully qualified Windows root starts with a drive and separator or a UNC share.
                     if (String.IsNullOrWhiteSpace(target) || Path.GetPathRoot(target).Length < 3)
-                        throw new ArgumentException("O caminho deve ser absoluto.");
+                        throw new ArgumentException(I18n.Get("AbsolutePath"));
                     string path = Path.GetFullPath(target).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                     if (!String.Equals(Path.GetFileName(path), "AnyDesk", StringComparison.OrdinalIgnoreCase))
-                        throw new ArgumentException("A limpeza só é permitida em uma pasta chamada AnyDesk.");
+                        throw new ArgumentException(I18n.Get("AnyDeskOnly"));
                     paths.Add(path);
                 }
             }
             catch (Exception ex)
             {
-                result.AddError("Caminho inválido: " + ex.Message);
+                result.AddError(String.Format(I18n.Get("InvalidPath"), ex.Message));
                 return result;
             }
 
@@ -61,9 +61,9 @@ namespace ResetAnyDesk
                     catch (DirectoryNotFoundException) { continue; }
                     catch (FileNotFoundException) { continue; }
                     if ((attributes & FileAttributes.Directory) == 0)
-                        throw new IOException("O caminho não é uma pasta.");
+                        throw new IOException(I18n.Get("NotFolder"));
                     if ((attributes & FileAttributes.ReparsePoint) != 0)
-                        throw new IOException("A pasta principal é um link ou junction; limpeza cancelada nesse caminho.");
+                        throw new IOException(I18n.Get("RootLink"));
                     Stack<string> ancestors = new Stack<string>();
                     for (DirectoryInfo parent = new DirectoryInfo(path); parent != null; parent = parent.Parent)
                         ancestors.Push(parent.FullName);
@@ -71,7 +71,7 @@ namespace ResetAnyDesk
                     result.Found++;
                     ClearDirectory(path, result);
                     if (Directory.EnumerateFileSystemEntries(path).Any())
-                        result.AddError(path + ": ainda há conteúdo na pasta.");
+                        result.AddError(path + ": " + I18n.Get("Remaining"));
                 }
                 catch (Exception ex) { result.AddError(path + ": " + ex.Message); }
                 finally { for (int i = leases.Count - 1; i >= 0; i--) leases[i].Dispose(); }
@@ -143,7 +143,7 @@ namespace ResetAnyDesk
                 FileInfo info;
                 if (!GetFileInformationByHandle(handle, out info)) throw new Win32Exception(Marshal.GetLastWin32Error());
                 if ((info.Attributes & FileAttributes.ReparsePoint) != 0 || (info.Attributes & FileAttributes.Directory) == 0)
-                    throw new IOException("Pasta redirecionada ou substituída; limpeza cancelada nesse caminho.");
+                    throw new IOException(I18n.Get("Redirected"));
                 return new DirectoryLease(handle);
             }
             catch { handle.Dispose(); throw; }

@@ -11,12 +11,16 @@
 </p>
 
 <p align="center">
-  <img src="assets/reset-anydesk-screenshot.svg" width="424" alt="Tela inicial do Reset AnyDesk com os botões Cancelar e Redefinir">
+  <img src="assets/reset-anydesk-screenshot.svg" width="424" alt="Tela inicial do Reset AnyDesk 1.1.0 em inglês, com UK selecionado e os botões Cancel e Reset">
 </p>
 
 ## Como usar
 
 O aplicativo requer Windows com .NET Framework 4.5 ou superior.
+
+Ao abrir, o aplicativo pré-seleciona **BR** (português do Brasil) se o idioma de exibição do Windows for português e **UK** (inglês britânico) nos demais casos. Você pode trocar o idioma no canto superior esquerdo antes de confirmar a redefinição. A escolha vale até fechar o aplicativo.
+
+A janela ajusta o tamanho e a quebra de linhas à escala e à área útil do monitor. Mensagens longas têm rolagem.
 
 > **Antes de usar**
 >
@@ -39,6 +43,7 @@ O projeto usa C#, Windows Forms e .NET Framework.
 - Inicialização, verificação do AnyDesk e comunicação com a instância elevada. [Program.cs](src/Program.cs) · [ElevationChannel.cs](src/ElevationChannel.cs)
 - Validação dos caminhos, limpeza e registro das falhas. [ResetCleaner.cs](src/ResetCleaner.cs) · [ResetResult.cs](src/ResetResult.cs)
 - Janela compartilhada pela versão principal e pela prévia, incluindo os botões e o progresso. [ResetForm.cs](src/ResetForm.cs) · [ResetTheme.cs](src/ResetTheme.cs)
+- Traduções incorporadas ao executável. [I18n.cs](src/I18n.cs) · [Português](src/Strings.pt-BR.resx) · [Inglês](src/Strings.en-GB.resx)
 - Reprodução da animação vetorial incorporada ao executável. [SuccessAnimation.cs](src/SuccessAnimation.cs)
 
 ### Compilar no Windows

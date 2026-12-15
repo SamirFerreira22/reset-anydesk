@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="424" height="372" viewBox="0 0 424 372" role="img" aria-labelledby="title description">
   <title id="title">Tela inicial do Reset AnyDesk</title>
-  <desc id="description">Cartão sem moldura com avisos sobre os dados locais e os botões Fechar, Cancelar e Redefinir.</desc>
+  <desc id="description">Tela em inglês com UK selecionado, avisos sobre os dados locais e os botões Cancel e Reset.</desc>
   <defs>
     <linearGradient id="icon-fill" x2="1" y2="1">
       <stop stop-color="#fb4635"/>
@@ -14,24 +14,41 @@
     <path fill="#fff" d="m6 16.5 8-8 8 8-8 8z M18.5 9h4l7.5 7.5-7.5 7.5h-4l7.5-7.5z"/>
   </g>
   <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <rect x="14" y="14" width="58" height="30" rx="9" fill="#e5e7ed"/>
+    <rect x="76" y="14" width="58" height="30" rx="9" fill="#0064d3"/>
+    <g transform="translate(21 23) scale(.8)">
+      <rect width="24" height="16" fill="#228b22"/>
+      <path d="M2 8 12 1 22 8 12 15Z" fill="#ffd700"/>
+      <circle cx="12" cy="8" r="4" fill="#191970"/>
+      <path d="M8 7Q12 6 16 9" fill="none" stroke="#fff"/>
+    </g>
+    <g transform="translate(83 23) scale(.8)">
+      <rect width="24" height="16" fill="#191970"/>
+      <path d="M0 0 24 16M0 16 24 0" stroke="#fff" stroke-width="4"/>
+      <path d="M0 0 24 16M0 16 24 0" stroke="#dc143c" stroke-width="1.5"/>
+      <path d="M12 0V16M0 8H24" stroke="#fff" stroke-width="6"/>
+      <path d="M12 0V16M0 8H24" stroke="#dc143c" stroke-width="4"/>
+    </g>
+    <text x="56" y="34" fill="#1c1c20" font-size="13.3">BR</text>
+    <text x="118" y="34" fill="#fff" font-size="13.3">UK</text>
     <rect x="380" y="14" width="30" height="30" rx="9" fill="#e5e7ed"/>
     <text x="395" y="36" fill="#1c1c20" font-size="18.7">×</text>
 
-    <text x="212" y="134" fill="#1c1c20" font-size="26.5" font-weight="700">Redefinir o AnyDesk?</text>
+    <text x="212" y="134" fill="#1c1c20" font-size="26.5" font-weight="700">Reset AnyDesk?</text>
     <text x="212" y="171" fill="#52525c" font-size="13.3">
-      <tspan x="212">Isso apaga as configurações e o histórico local e</tspan>
-      <tspan x="212" dy="19">altera o código de identificação deste dispositivo.</tspan>
+      <tspan x="212">This deletes local settings and history and</tspan>
+      <tspan x="212" dy="19">may change this device’s AnyDesk ID.</tspan>
     </text>
 
     <rect x="32" y="218" width="360" height="58" rx="12" fill="#e5e7ed"/>
     <text x="212" y="243" fill="#1c1c20" font-size="13.3">
-      <tspan x="212">Feche o AnyDesk por completo, incluindo o serviço</tspan>
-      <tspan x="212" dy="19">do Windows, antes de continuar.</tspan>
+      <tspan x="212">Close AnyDesk completely, including its</tspan>
+      <tspan x="212" dy="19">Windows service, before continuing.</tspan>
     </text>
 
     <rect x="34" y="303" width="170" height="40" rx="12" fill="#e5e7ed"/>
     <rect x="220" y="303" width="170" height="40" rx="12" fill="#0064d3"/>
-    <text x="119" y="329" fill="#1c1c20" font-size="13.3">Cancelar</text>
-    <text x="305" y="329" fill="#fff" font-size="13.3">Redefinir</text>
+    <text x="119" y="329" fill="#1c1c20" font-size="13.3">Cancel</text>
+    <text x="305" y="329" fill="#fff" font-size="13.3">Reset</text>
   </g>
 </svg>

@@ -55,14 +55,23 @@ namespace ResetAnyDesk
         }
     }
 
-    internal sealed class ResetButton : Button
+    internal class ResetButton : Button
     {
-        readonly bool primary;
+        bool primary;
+
+        internal bool Primary
+        {
+            set
+            {
+                primary = value;
+                ForeColor = value ? Color.White : ResetTheme.Ink;
+                Invalidate();
+            }
+        }
 
         internal ResetButton(bool primary)
         {
-            this.primary = primary;
-            ForeColor = primary ? Color.White : ResetTheme.Ink;
+            Primary = primary;
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
             SetStyle(ControlStyles.Opaque | ControlStyles.ResizeRedraw, true);
@@ -102,8 +111,61 @@ namespace ResetAnyDesk
                         e.Graphics.DrawPath(pen, shape);
                 }
             }
-            TextRenderer.DrawText(e.Graphics, Text, Font, bounds, ink,
+            DrawContent(e.Graphics, bounds, ink);
+        }
+
+        protected virtual void DrawContent(Graphics graphics, Rectangle bounds, Color ink)
+        {
+            TextRenderer.DrawText(graphics, Text, Font, bounds, ink,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        }
+    }
+
+    internal sealed class LanguageButton : ResetButton
+    {
+        internal LanguageButton(string code, string language) : base(false)
+        {
+            Name = "Language" + code;
+            Text = code;
+            AccessibleName = language;
+        }
+
+        protected override void DrawContent(Graphics graphics, Rectangle bounds, Color ink)
+        {
+            int width = bounds.Width / 3;
+            int height = width * 2 / 3;
+            var flag = new Rectangle(bounds.Left + bounds.Width / 8, (Height - height) / 2, width, height);
+            var state = graphics.Save();
+            graphics.SetClip(flag);
+            graphics.TranslateTransform(flag.Left, flag.Top);
+            graphics.ScaleTransform(width / 24f, height / 16f);
+            if (Text == "UK")
+            {
+                graphics.FillRectangle(Brushes.MidnightBlue, 0, 0, 24, 16);
+                using (var white = new Pen(Color.White, 4))
+                using (var red = new Pen(Color.Crimson, 1.5f))
+                {
+                    graphics.DrawLine(white, 0, 0, 24, 16);
+                    graphics.DrawLine(white, 0, 16, 24, 0);
+                    graphics.DrawLine(red, 0, 0, 24, 16);
+                    graphics.DrawLine(red, 0, 16, 24, 0);
+                }
+                graphics.FillRectangle(Brushes.White, 9, 0, 6, 16);
+                graphics.FillRectangle(Brushes.White, 0, 5, 24, 6);
+                graphics.FillRectangle(Brushes.Crimson, 10, 0, 4, 16);
+                graphics.FillRectangle(Brushes.Crimson, 0, 6, 24, 4);
+            }
+            else
+            {
+                graphics.FillRectangle(Brushes.ForestGreen, 0, 0, 24, 16);
+                graphics.FillPolygon(Brushes.Gold, new[] { new Point(2, 8), new Point(12, 1), new Point(22, 8), new Point(12, 15) });
+                graphics.FillEllipse(Brushes.MidnightBlue, 8, 4, 8, 8);
+                graphics.DrawArc(Pens.White, 4, 7, 14, 8, 246, 70);
+            }
+            graphics.Restore(state);
+            bounds.Width = bounds.Right - flag.Right;
+            bounds.X = flag.Right;
+            base.DrawContent(graphics, bounds, ink);
         }
     }
 
@@ -114,7 +176,6 @@ namespace ResetAnyDesk
 
         internal ResetProgress()
         {
-            AccessibleName = "Limpeza em andamento";
             AccessibleRole = AccessibleRole.ProgressBar;
             DoubleBuffered = true;
             timer.Tick += delegate { Invalidate(); };
